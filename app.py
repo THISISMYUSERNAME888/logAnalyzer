@@ -1,19 +1,29 @@
 import streamlit as st
 from src.log_analyzer import analyze_logs
 
-st.title("AI Cybersecurity Log Analyzer")
+st.title("Cybersecurity Login Log Analyzer")
 st.write("Upload a login log file to analyze suspicious activity.")
 
 uploaded_file = st.file_uploader("Choose a login log CSV file", type = ['csv'])
 
 if uploaded_file is not None:
     try:
-        result = analyze_logs(uploaded_file)
+        threshold = st.number_input("Suspicious threshold", min_value=1, value=3, step=1)
+        result = analyze_logs(uploaded_file, threshold)
     except ValueError as err:
         st.error(f"Error analyzing logs: {err}")
         st.stop()
 
     st.header("Security Report")
+    st.subheader("Failed logins by IP")
+    sorted_attempts = dict(
+    sorted(
+        result["failed_attempts_by_ip"].items(),
+        key=lambda item: item[1],
+        reverse=True
+    )
+    )
+    st.bar_chart(sorted_attempts, horizontal = True, sort = False)
     st.metric("Successful Logins", result["successful_logins"])
     st.metric("Failed Logins", result["failed_logins"])
 

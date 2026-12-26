@@ -1,7 +1,7 @@
 import csv
 
-def analyze_logs(file_path):
-    lines = file_path.read().decode("utf-8").splitlines() # file.path.read() is used to read the contents of the file, decode("utf-8") convert the bytes to text, splitlines() split the text into a list of lines by /n
+def analyze_logs(file_path, threshold = 3):
+    lines = file_path.read().decode("utf-8").splitlines() # file_path.read() is used to read the contents of the file, decode("utf-8") convert the bytes to text, splitlines() split the text into a list of lines by /n
 
     if not lines or not any(line.strip() for line in lines[1:]):
         raise ValueError("The CSV file contains no login records.")
@@ -36,7 +36,6 @@ def analyze_logs(file_path):
                 failed_attempts[ip] = 1
 
     suspicious_ips = []
-    threshold = 3
     for ip, count in failed_attempts.items():
         if count >= threshold:
             suspicious_ips.append({
@@ -53,24 +52,11 @@ def analyze_logs(file_path):
         explanation = f"{failed_count} failed login attempts were detected overall, but no single IP address reached the threshold."
         recommendations = ["Continue monitoring for unusual login activity."]
     
-    ai_input = f"""
-    Analyze this cybersecurity login activity.
-
-    Successful logins: {success_count}
-    Failed logins: {failed_count}
-    Suspicious IPs: {suspicious_ips}
-
-    Explain:
-    1. What happened
-    2. Why the activity may be suspicious
-    3. What security actions should be considered
-    """
-
     return {
     "successful_logins": success_count,
     "failed_logins": failed_count,
     "suspicious_ips": suspicious_ips,
-    "ai_input": ai_input,
+    "failed_attempts_by_ip": failed_attempts,
     "status": status,
     "explanation": explanation,
     "recommendations": recommendations
